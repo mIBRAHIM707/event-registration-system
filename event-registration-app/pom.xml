@@ -30,7 +30,39 @@
     </dependencies>
 
     <build>
+        <!-- Stable file name: target/event-registration-app.jar -->
+        <finalName>event-registration-app</finalName>
         <plugins>
+            <!-- Packages the app and the other modules into one runnable JAR (java -jar) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <filters>
+                                <!-- Each module JAR has its own manifest; the transformer below writes the final one -->
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/MANIFEST.MF</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>com.eventregistration.app.EventRegistrationApp</mainClass>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- Combines the coverage of all modules into target/site/jacoco-aggregate -->
             <plugin>
                 <groupId>org.jacoco</groupId>
