@@ -1,6 +1,7 @@
 package com.eventregistration.session;
 
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -66,6 +67,9 @@ public final class Session {
      *         {@link SeatReservation#RESERVED}
      */
     public SeatReservation reserveSeat(String participantId) {
+        if (participantId == null || participantId.isBlank()) {
+            throw new IllegalArgumentException("participantId must not be blank");
+        }
         lock.lock();
         try {
             if (attendees.contains(participantId)) {
@@ -109,6 +113,20 @@ public final class Session {
         lock.lock();
         try {
             return attendees.size();
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Returns the ids of the participants holding a seat, in reservation order.
+     *
+     * @return an unmodifiable snapshot of the attendee ids
+     */
+    public List<String> attendees() {
+        lock.lock();
+        try {
+            return List.copyOf(attendees);
         } finally {
             lock.unlock();
         }

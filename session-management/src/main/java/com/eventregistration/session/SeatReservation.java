@@ -12,5 +12,8 @@ public enum SeatReservation {
     ALREADY_REGISTERED,
 
     /** Every seat is taken, so no seat was reserved. */
-    SESSION_FULL
+    SESSION_FULL,
+
+    /** No session exists with the requested id. */
+    UNKNOWN_SESSION
 }

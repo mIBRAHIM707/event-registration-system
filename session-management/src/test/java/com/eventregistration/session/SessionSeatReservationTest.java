@@ -1,7 +1,9 @@
 package com.eventregistration.session;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -57,6 +59,19 @@ class SessionSeatReservationTest {
         reserveSeatsForDifferentParticipants(CAPACITY);
 
         assertEquals(SeatReservation.ALREADY_REGISTERED, session.reserveSeat("P1"));
+    }
+
+    @Test
+    void shouldListAttendeesInReservationOrder() {
+        session.reserveSeat("P02");
+        session.reserveSeat("P01");
+
+        assertEquals(List.of("P02", "P01"), session.attendees());
+    }
+
+    @Test
+    void shouldRejectBlankParticipantId() {
+        assertThrows(IllegalArgumentException.class, () -> session.reserveSeat(" "));
     }
 
     private void reserveSeatsForDifferentParticipants(int count) {
