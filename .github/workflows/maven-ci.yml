@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # full history so SonarQube Cloud can attribute issues to commits
 
       - name: Set Up Java
         uses: actions/setup-java@v6
@@ -26,6 +28,14 @@ jobs:
 
       - name: Build, Test and Package
         run: mvn -B clean verify
+
+      - name: SonarQube Cloud Analysis
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: mvn -B org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar
+        # Reuses the compiled classes and JaCoCo coverage reports from the previous step
 
       - name: Run Concurrent Registration Demo
         run: java -jar event-registration-app/target/event-registration-app.jar
