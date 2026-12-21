@@ -1,13 +1,23 @@
 package com.eventregistration.session;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.concurrent.locks.ReentrantLock;
+
 /**
  * A conference session with a fixed number of seats.
+ *
+ * <p>Seat reservations are guarded by a {@link ReentrantLock}, so the number of
+ * registered participants can never go above the capacity, even when many threads
+ * reserve seats at the same time.</p>
  */
 public final class Session {
 
     private final String id;
     private final String title;
     private final int capacity;
+    private final ReentrantLock lock = new ReentrantLock();
+    private final Set<String> attendees = new LinkedHashSet<>();
 
     /**
      * Creates a session.
@@ -50,8 +60,17 @@ public final class Session {
      * @return the outcome of the reservation
      */
     public SeatReservation reserveSeat(String participantId) {
-        // Stub for the red phase: always claims success and never counts the seat.
-        return SeatReservation.RESERVED;
+        lock.lock();
+        try {
+            if (attendees.size() < capacity) {
+                attendees.add(participantId);
+                return SeatReservation.RESERVED;
+            } else {
+                return SeatReservation.SESSION_FULL;
+            }
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**
@@ -60,7 +79,12 @@ public final class Session {
      * @return the free seats
      */
     public int availableSeats() {
-        return capacity;
+        lock.lock();
+        try {
+            return capacity - attendees.size();
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**
@@ -69,7 +93,12 @@ public final class Session {
      * @return the registered participant count
      */
     public int registeredCount() {
-        return 0;
+        lock.lock();
+        try {
+            return attendees.size();
+        } finally {
+            lock.unlock();
+        }
     }
 
     @Override
