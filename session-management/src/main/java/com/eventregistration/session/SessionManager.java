@@ -7,10 +7,11 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * Creates and looks up the conference sessions. Thread-safe: sessions are kept in a
- * {@link ConcurrentHashMap}.
+ * Creates and looks up the conference sessions and allocates their seats. Thread-safe:
+ * sessions are kept in a {@link ConcurrentHashMap} and each {@link Session} guards its
+ * own seats, so registrations for different sessions never block each other.
  */
-public final class SessionManager {
+public final class SessionManager implements SeatAllocator {
 
     private final ConcurrentMap<String, Session> sessions = new ConcurrentHashMap<>();
 
@@ -39,6 +40,13 @@ public final class SessionManager {
      */
     public Optional<Session> findSession(String id) {
         return Optional.ofNullable(sessions.get(id));
+    }
+
+    @Override
+    public SeatReservation reserveSeat(String sessionId, String participantId) {
+        return findSession(sessionId)
+                .map(session -> session.reserveSeat(participantId))
+                .orElse(SeatReservation.UNKNOWN_SESSION);
     }
 
     /**

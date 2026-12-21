@@ -38,6 +38,20 @@ class SessionManagerTest {
     }
 
     @Test
+    void shouldReserveSeatInExistingSession() {
+        Session keynote = manager.addSession("S1", "Opening Keynote", 1);
+
+        assertEquals(SeatReservation.RESERVED, manager.reserveSeat("S1", "P01"));
+        assertEquals(SeatReservation.SESSION_FULL, manager.reserveSeat("S1", "P02"));
+        assertEquals(List.of("P01"), keynote.attendees());
+    }
+
+    @Test
+    void shouldReportUnknownSessionWhenReservingSeat() {
+        assertEquals(SeatReservation.UNKNOWN_SESSION, manager.reserveSeat("S9", "P01"));
+    }
+
+    @Test
     void shouldListSessionsSortedById() {
         manager.addSession("S2", "Concurrency in Java", 4);
         manager.addSession("S1", "Opening Keynote", 5);
