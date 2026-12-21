@@ -62,11 +62,15 @@ public final class Session {
     public SeatReservation reserveSeat(String participantId) {
         lock.lock();
         try {
-            if (attendees.size() < capacity) {
-                attendees.add(participantId);
-                return SeatReservation.RESERVED;
+            if (!attendees.contains(participantId)) {
+                if (attendees.size() < capacity) {
+                    attendees.add(participantId);
+                    return SeatReservation.RESERVED;
+                } else {
+                    return SeatReservation.SESSION_FULL;
+                }
             } else {
-                return SeatReservation.SESSION_FULL;
+                return SeatReservation.ALREADY_REGISTERED;
             }
         } finally {
             lock.unlock();
