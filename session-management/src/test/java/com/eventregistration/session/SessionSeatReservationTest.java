@@ -44,6 +44,21 @@ class SessionSeatReservationTest {
         assertEquals(0, session.availableSeats());
     }
 
+    @Test
+    void shouldRejectDuplicateReservationBySameParticipant() {
+        session.reserveSeat("P01");
+
+        assertEquals(SeatReservation.ALREADY_REGISTERED, session.reserveSeat("P01"));
+        assertEquals(1, session.registeredCount());
+    }
+
+    @Test
+    void shouldReportDuplicateRatherThanFullWhenParticipantAlreadyHoldsSeat() {
+        reserveSeatsForDifferentParticipants(CAPACITY);
+
+        assertEquals(SeatReservation.ALREADY_REGISTERED, session.reserveSeat("P1"));
+    }
+
     private void reserveSeatsForDifferentParticipants(int count) {
         for (int i = 1; i <= count; i++) {
             session.reserveSeat("P" + i);

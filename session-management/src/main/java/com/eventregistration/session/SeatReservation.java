@@ -8,6 +8,9 @@ public enum SeatReservation {
     /** A seat was reserved for the participant. */
     RESERVED,
 
+    /** The participant already holds a seat in this session. */
+    ALREADY_REGISTERED,
+
     /** Every seat is taken, so no seat was reserved. */
     SESSION_FULL
 }
