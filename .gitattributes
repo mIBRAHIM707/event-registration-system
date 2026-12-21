@@ -1,0 +1,4 @@
+# Normalise line endings so builds behave the same on Windows and on the Linux CI runner
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
