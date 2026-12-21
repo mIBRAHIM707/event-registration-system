@@ -56,25 +56,34 @@ public final class Session {
     /**
      * Tries to reserve a seat for a participant.
      *
+     * <p>The duplicate check, the capacity check and the seat update form one critical
+     * section, so two threads can never both take the last seat and a participant can
+     * never hold two seats in the same session.</p>
+     *
      * @param participantId the participant who wants a seat
-     * @return the outcome of the reservation
+     * @return {@link SeatReservation#ALREADY_REGISTERED} if the participant already has a
+     *         seat, {@link SeatReservation#SESSION_FULL} if no seat is free, otherwise
+     *         {@link SeatReservation#RESERVED}
      */
     public SeatReservation reserveSeat(String participantId) {
         lock.lock();
         try {
-            if (!attendees.contains(participantId)) {
-                if (attendees.size() < capacity) {
-                    attendees.add(participantId);
-                    return SeatReservation.RESERVED;
-                } else {
-                    return SeatReservation.SESSION_FULL;
-                }
-            } else {
+            if (attendees.contains(participantId)) {
                 return SeatReservation.ALREADY_REGISTERED;
             }
+            if (isFull()) {
+                return SeatReservation.SESSION_FULL;
+            }
+            attendees.add(participantId);
+            return SeatReservation.RESERVED;
         } finally {
             lock.unlock();
         }
+    }
+
+    /** Must be called while holding {@link #lock}. */
+    private boolean isFull() {
+        return attendees.size() >= capacity;
     }
 
     /**
